@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Dấu Câu">
+    <meta name="theme-color" content="#667eea">
+    <title>Dấu Câu - Vuốt Thông Minh</title>
+
+```
+<!-- Apple Touch Icon -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='grad' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%23667eea'/><stop offset='100%' style='stop-color:%23764ba2'/></linearGradient></defs><rect width='180' height='180' fill='url(%23grad)'/><text x='90' y='120' font-size='80' text-anchor='middle' fill='white' font-family='Arial'>✍️</text></svg>">
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        padding-top: max(20px, env(safe-area-inset-top));
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+        overflow-x: hidden;
+    }
+
+    .container {
+        background: white;
+        border-radius: 25px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        padding: 25px;
+        max-width: 500px;
+        width: 100%;
+        animation: slideUp 0.5s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    h1 {
+        text-align: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 8px;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 20px;
+        font-size: 13px;
+    }
+
+    .text-area {
+        width: 100%;
+        min-height: 140px;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 15px;
+        font-size: 16px;
+        resize: vertical;
+        margin-bottom: 18px;
+        transition: all 0.3s;
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .text-area:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .sensitivity-control {
+        margin-bottom: 18px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+
+    .sensitivity-label {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .sensitivity-value {
+        background: #667eea;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    .sensitivity-slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: #e0e0e0;
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .sensitivity-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        transition: transform 0.2s;
+    }
+
+    .sensitivity-slider::-webkit-slider-thumb:active {
+        transform: scale(1.2);
+    }
+
+    .swipe-area {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+        border-radius: 20px;
+        padding: 50px 20px;
+        text-align: center;
+        margin-bottom: 18px;
+        position: relative;
+        overflow: hidden;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+        border: 3px dashed #d0d7de;
+        transition: all 0.3s;
+    }
+
+    .swipe-area:active {
+        cursor: grabbing;
+        background: linear-gradient(135deg, #e8ecf1 0%, #d0d7de 100%);
+    }
+
+    .swipe-text {
+        font-size: 16px;
+        color: #555;
+        pointer-events: none;
+        font-weight: 500;
+    }
+
+    .swipe-indicator {
+        position: absolute;
+        width: 70px;
+        height: 70px;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.4) 0%, rgba(102, 126, 234, 0.1) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        transition: all 0.05s ease-out;
+        display: none;
+        border: 3px solid rgba(102, 126, 234, 0.5);
+    }
+
+    .swipe-direction {
+        font-size: 22px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-top: 12px;
+        min-height: 30px;
+        animation: pulse 0.5s ease-in-out;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .punctuation-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .punct-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 18px;
+        font-size: 28px;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .punct-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        transform: translate(-50%, -50%);
+        transition: width 0.3s, height 0.3s;
+    }
+
+    .punct-btn:active::before {
+        width: 100px;
+        height: 100px;
+    }
+
+    .punct-btn:active {
+        transform: scale(0.95);
+        box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .btn {
+        padding: 15px 20px;
+        border: none;
+        border-radius: 15px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+        transform: scale(0.95);
+    }
+
+    .btn-clear {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+        color: white;
+    }
+
+    .btn-copy {
+        background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+        color: white;
+    }
+
+    .stats {
+        padding: 15px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        text-align: center;
+    }
+
+    .stat-item {
+        padding: 12px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-label {
+        font-size: 11px;
+        color: #888;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+
+    .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .notification {
+        position: fixed;
+        top: max(20px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%) translateY(-100px);
+        background: linear-gradient(135deg, #51cf66 0%, #40c057 100%);
+        color: white;
+        padding: 15px 30px;
+        border-radius: 25px;
+        box-shadow: 0 8px 24px rgba(81, 207, 102, 0.4);
+        transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        z-index: 1000;
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+    .notification.show {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    .install-prompt {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 15px;
+        margin-bottom: 18px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.5;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .install-prompt strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 15px;
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            font-size: 24px;
+        }
+
+        .punct-btn {
+            font-size: 24px;
+            padding: 15px;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <h1>✍️ Dấu Câu Thông Minh</h1>
+        <p class="subtitle">Vuốt để thêm dấu câu siêu nhanh</p>
+
+```
+    <div class="install-prompt">
+        <strong>📲 Cài đặt lên iPhone</strong>
+        Nhấn nút Chia sẻ <svg width="12" height="16" viewBox="0 0 12 16" fill="white" style="vertical-align: middle;"><path d="M6 0L2 4h2.5v5h3V4H10L6 0zm-6 14v2h12v-2H0z"/></svg> → Thêm vào Màn hình chính
+    </div>
+
+    <textarea class="text-area" id="textArea" placeholder="Nhập văn bản của bạn tại đây..." autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+
+    <div class="sensitivity-control">
+        <div class="sensitivity-label">
+            <span>🎯 Độ nhạy vuốt</span>
+            <span class="sensitivity-value" id="sensitivityValue">50px</span>
+        </div>
+        <input type="range" class="sensitivity-slider" id="sensitivitySlider" min="20" max="100" value="50" step="5">
+    </div>
+
+    <div class="swipe-area" id="swipeArea">
+        <div class="swipe-indicator" id="swipeIndicator"></div>
+        <div class="swipe-text">
+            👆 Vuốt lên/xuống/trái/phải
+        </div>
+        <div class="swipe-direction" id="swipeDirection"></div>
+    </div>
+
+    <div class="punctuation-grid">
+        <button class="punct-btn" data-punct="." aria-label="Dấu chấm">.</button>
+        <button class="punct-btn" data-punct="," aria-label="Dấu phẩy">,</button>
+        <button class="punct-btn" data-punct="!" aria-label="Dấu chấm than">!</button>
+        <button class="punct-btn" data-punct="?" aria-label="Dấu hỏi">?</button>
+        <button class="punct-btn" data-punct=":" aria-label="Dấu hai chấm">:</button>
+        <button class="punct-btn" data-punct=";" aria-label="Dấu chấm phẩy">;</button>
+        <button class="punct-btn" data-punct="-" aria-label="Dấu gạch ngang">-</button>
+        <button class="punct-btn" data-punct="'" aria-label="Dấu nháy">'</button>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn btn-clear" id="clearBtn">🗑️ Xóa</button>
+        <button class="btn btn-copy" id="copyBtn">📋 Sao chép</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-label">Ký tự</div>
+            <div class="stat-value" id="charCount">0</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-label">Từ</div>
+            <div class="stat-value" id="wordCount">0</div>
+        </div>
+    </div>
+</div>
+
+<div class="notification" id="notification">✓ Đã sao chép!</div>
+
+<script>
+    const textArea = document.getElementById('textArea');
+    const swipeArea = document.getElementById('swipeArea');
+    const swipeIndicator = document.getElementById('swipeIndicator');
+    const swipeDirection = document.getElementById('swipeDirection');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const notification = document.getElementById('notification');
+    const charCount = document.getElementById('charCount');
+    const wordCount = document.getElementById('wordCount');
+    const sensitivitySlider = document.getElementById('sensitivitySlider');
+    const sensitivityValue = document.getElementById('sensitivityValue');
+    const punctBtns = document.querySelectorAll('.punct-btn');
+
+    let startX = 0;
+    let startY = 0;
+    let isDragging = false;
+    let sensitivity = 50;
+
+    const swipeMap = {
+        'up': '!',
+        'down': '.',
+        'left': ',',
+        'right': '?'
+    };
+
+    const directionEmoji = {
+        'up': '↑',
+        'down': '↓',
+        'left': '←',
+        'right': '→'
+    };
+
+    const directionText = {
+        'up': 'Lên (!)',
+        'down': 'Xuống (.)',
+        'left': 'Trái (,)',
+        'right': 'Phải (?)'
+    };
+
+    // Ngăn zoom khi double tap
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTouchEnd <= 300) {
+            e.preventDefault();
+        }
+        lastTouchEnd = now;
+    }, false);
+
+    sensitivitySlider.addEventListener('input', (e) => {
+        sensitivity = parseInt(e.target.value);
+        sensitivityValue.textContent = sensitivity + 'px';
+    });
+
+    function handleTouchStart(e) {
+        isDragging = true;
+        const touch = e.touches ? e.touches[0] : e;
+        startX = touch.clientX;
+        startY = touch.clientY;
+        swipeIndicator.style.display = 'block';
+        const rect = swipeArea.getBoundingClientRect();
+        swipeIndicator.style.left = touch.clientX - rect.left + 'px';
+        swipeIndicator.style.top = touch.clientY - rect.top + 'px';
+    }
+
+    function handleTouchMove(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        const touch = e.touches ? e.touches[0] : e;
+        const rect = swipeArea.getBoundingClientRect();
+        swipeIndicator.style.left = touch.clientX - rect.left + 'px';
+        swipeIndicator.style.top = touch.clientY - rect.top + 'px';
+
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+        
+        if (Math.abs(deltaX) > 10 || Math.abs(deltaY) > 10) {
+            const direction = getSwipeDirection(deltaX, deltaY);
+            if (direction) {
+                swipeDirection.textContent = directionEmoji[direction] + ' ' + directionText[direction];
+            }
+        }
+    }
+
+    function handleTouchEnd(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        swipeIndicator.style.display = 'none';
+
+        const touch = e.changedTouches ? e.changedTouches[0] : e;
+        const deltaX = touch.clientX - startX;
+        const deltaY = touch.clientY - startY;
+
+        const direction = getSwipeDirection(deltaX, deltaY);
+        if (direction && swipeMap[direction]) {
+            addPunctuation(swipeMap[direction]);
+            swipeDirection.textContent = '✓ Đã thêm ' + swipeMap[direction];
+            navigator.vibrate && navigator.vibrate(10);
+        }
+
+        setTimeout(() => {
+            swipeDirection.textContent = '';
+        }, 800);
+    }
+
+    function getSwipeDirection(deltaX, deltaY) {
+        const absDeltaX = Math.abs(deltaX);
+        const absDeltaY = Math.abs(deltaY);
+
+        if (absDeltaX < sensitivity && absDeltaY < sensitivity) {
+            return null;
+        }
+
+        if (absDeltaX > absDeltaY) {
+            return deltaX > 0 ? 'right' : 'left';
+        } else {
+            return deltaY > 0 ? 'down' : 'up';
+        }
+    }
+
+    function addPunctuation(punct) {
+        const cursorPos = textArea.selectionStart;
+        const textBefore = textArea.value.substring(0, cursorPos);
+        const textAfter = textArea.value.substring(cursorPos);
+        textArea.value = textBefore + punct + textAfter;
+        textArea.selectionStart = textArea.selectionEnd = cursorPos + 1;
+        textArea.focus();
+        updateStats();
+    }
+
+    function updateStats() {
+        const text = textArea.value;
+        charCount.textContent = text.length;
+        const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+        wordCount.textContent = words.length;
+    }
+
+    punctBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            addPunctuation(btn.dataset.punct);
+            navigator.vibrate && navigator.vibrate(10);
+        });
+    });
+
+    clearBtn.addEventListener('click', () => {
+        if (textArea.value && !confirm('Bạn có chắc muốn xóa toàn bộ văn bản?')) {
+            return;
+        }
+        textArea.value = '';
+        updateStats();
+        textArea.focus();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+        if (!textArea.value) {
+            return;
+        }
+        
+        try {
+            if (navigator.clipboard) {
+                await navigator.clipboard.writeText(textArea.value);
+            } else {
+                textArea.select();
+                document.execCommand('copy');
+            }
+            notification.classList.add('show');
+            navigator.vibrate && navigator.vibrate(20);
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        } catch (err) {
+            alert('Không thể sao chép. Vui lòng thử lại.');
+        }
+    });
+
+    swipeArea.addEventListener('mousedown', handleTouchStart);
+    swipeArea.addEventListener('mousemove', handleTouchMove);
+    swipeArea.addEventListener('mouseup', handleTouchEnd);
+    swipeArea.addEventListener('mouseleave', handleTouchEnd);
+
+    swipeArea.addEventListener('touchstart', handleTouchStart, { passive: false });
+    swipeArea.addEventListener('touchmove', handleTouchMove, { passive: false });
+    swipeArea.addEventListener('touchend', handleTouchEnd);
+
+    textArea.addEventListener('input', updateStats);
+
+    updateStats();
+
+    // Lưu văn bản tự động
+    const STORAGE_KEY = 'punctuation_text';
+    textArea.value = localStorage.getItem(STORAGE_KEY) || '';
+    updateStats();
+
+    textArea.addEventListener('input', () => {
+        localStorage.setItem(STORAGE_KEY, textArea.value);
+    });
+</script>
+```
+
+</body>
+</html>
